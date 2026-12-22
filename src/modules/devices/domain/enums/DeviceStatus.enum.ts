@@ -1,0 +1,6 @@
+export enum DeviceStatus {
+  REGISTERED = "REGISTERED",
+  ACTIVE = "ACTIVE",
+  INACTIVE = "INACTIVE",
+  DISABLED = "DISABLED",
+}

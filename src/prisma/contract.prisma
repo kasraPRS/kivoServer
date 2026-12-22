@@ -1,0 +1,214 @@
+// use prisma-8
+enum DeviceStatus {
+  REGISTERED
+  ACTIVE
+  INACTIVE
+  DISABLED
+}
+
+enum ConfigurationDeploymentStatus {
+  PENDING
+  PUBLISHED
+  RECEIVED
+  APPLIED
+  FAILED
+}
+
+enum SecretPurpose {
+  WIFI_PASSWORD
+}
+
+model Device {
+  id             Uuid                  @id @onCreate(uuid())
+  deviceId       Varchar(100)          @unique @map("device_id")
+  name           Varchar(150)?
+  status         DeviceStatus          @default(REGISTERED)
+
+  configurations DeviceConfiguration[]
+
+  createdAt      TimestamptzJsDate(3)  @default(now()) @map("created_at")
+  updatedAt      temporal.UpdatedAt    @map("updated_at")
+
+  @@map("devices")
+}
+
+model DeviceConfiguration {
+  id          Uuid                      @id @onCreate(uuid())
+  deviceId    Uuid                      @map("device_id")
+  version     Int
+
+  // FK: DeviceConfiguration.deviceId -> Device.id
+  device      Device                    @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  // One-to-one relations
+  wifi        WifiConfiguration?
+  mqtt        MqttConfiguration?
+
+  // One-to-many relation
+  deployments ConfigurationDeployment[]
+
+  createdAt   TimestamptzJsDate(3)      @default(now()) @map("created_at")
+
+  @@unique([deviceId, version])
+  @@index([deviceId, createdAt])
+  @@map("device_configurations")
+}
+
+model WifiConfiguration {
+  id               Uuid                @id @onCreate(uuid())
+  configurationId  Uuid                @unique @map("configuration_id")
+  ssid             Varchar(100)
+  passwordSecretId Uuid                @map("password_secret_id")
+
+  // FK: WifiConfiguration.configurationId -> DeviceConfiguration.id
+  configuration    DeviceConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+
+  // FK: WifiConfiguration.passwordSecretId -> ConfigurationSecret.id
+  passwordSecret   ConfigurationSecret @relation(fields: [passwordSecretId], references: [id], onDelete: Restrict)
+
+  @@map("wifi_configurations")
+}
+
+model MqttConfiguration {
+  id              Uuid                @id @onCreate(uuid())
+  configurationId Uuid                @unique @map("configuration_id")
+
+  host            Varchar(255)
+  port            Int
+  useTls          Boolean             @default(false) @map("use_tls")
+
+  // FK: MqttConfiguration.configurationId -> DeviceConfiguration.id
+  configuration   DeviceConfiguration @relation(fields: [configurationId], references: [id], onDelete: Cascade)
+
+  @@map("mqtt_configurations")
+}
+
+model ConfigurationSecret {
+  id                 Uuid                 @id @onCreate(uuid())
+  purpose            SecretPurpose
+  encryptedValue     Text                 @map("encrypted_value")
+  keyVersion         Varchar(50)          @map("key_version")
+
+  // One secret can be referenced by multiple WiFi configurations
+  wifiConfigurations WifiConfiguration[]
+
+  createdAt          TimestamptzJsDate(3) @default(now()) @map("created_at")
+
+  @@map("configuration_secrets")
+}
+
+model ConfigurationDeployment {
+  id              Uuid                          @id @onCreate(uuid())
+  configurationId Uuid                          @map("configuration_id")
+
+  status          ConfigurationDeploymentStatus @default(PENDING)
+  attemptCount    Int                           @default(0) @map("attempt_count")
+
+  publishedAt     TimestamptzJsDate(3)?         @map("published_at")
+  receivedAt      TimestamptzJsDate(3)?         @map("received_at")
+  appliedAt       TimestamptzJsDate(3)?         @map("applied_at")
+
+  failureReason   Text?                         @map("failure_reason")
+
+  // FK: ConfigurationDeployment.configurationId -> DeviceConfiguration.id
+  configuration   DeviceConfiguration           @relation(fields: [configurationId], references: [id], onDelete: Restrict)
+
+  createdAt       TimestamptzJsDate(3)          @default(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt            @map("updated_at")
+
+  @@index([configurationId, status])
+  @@map("configuration_deployments")
+}
+
+enum MissionInboxOutcome {
+  APPLIED
+  STALE
+  DUPLICATE_REVISION
+  REVISION_CONFLICT
+}
+
+model Organization {
+  id      Uuid     @id @onCreate(uuid())
+  key     Varchar(100) @unique
+  name    Varchar(150)
+  tenants Tenant[]
+  @@map("organizations")
+}
+
+model Tenant {
+  id             Uuid @id @onCreate(uuid())
+  organizationId Uuid @map("organization_id")
+  key            Varchar(100)
+  name           Varchar(150)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  integrations   TenantIntegration[]
+  @@unique([organizationId, key])
+  @@map("tenants")
+}
+
+model ExternalSystem {
+  id           Uuid @id @onCreate(uuid())
+  key          Varchar(100) @unique
+  name         Varchar(150)
+  integrations TenantIntegration[]
+  @@map("external_systems")
+}
+
+model TenantIntegration {
+  id               Uuid @id @onCreate(uuid())
+  tenantId         Uuid @map("tenant_id")
+  externalSystemId Uuid @map("external_system_id")
+  ingressKey       Varchar(150) @unique @map("ingress_key")
+  enabled          Boolean @default(false)
+  tenant           Tenant @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  externalSystem   ExternalSystem @relation(fields: [externalSystemId], references: [id], onDelete: Restrict)
+  missions         ImportedMission[]
+  inbox            IntegrationInbox[]
+  @@unique([tenantId, id])
+  @@map("tenant_integrations")
+}
+
+model ImportedMission {
+  id                Uuid @id @onCreate(uuid())
+  tenantId          Uuid @map("tenant_id")
+  integrationId     Uuid @map("integration_id")
+  externalMissionId Uuid @map("external_mission_id")
+  latestRevision    Int @map("latest_revision")
+  updatedAt         TimestamptzJsDate(3) @default(now()) @map("updated_at")
+  integration       TenantIntegration @relation(fields: [tenantId, integrationId], references: [tenantId, id], onDelete: Restrict)
+  snapshots         MissionSnapshot[]
+  @@unique([tenantId, id])
+  @@unique([tenantId, integrationId, externalMissionId])
+  @@index([tenantId, id])
+  @@check(expression: sql`latest_revision > 0`, name: "imported_mission_positive_revision")
+  @@map("imported_missions")
+}
+
+model MissionSnapshot {
+  tenantId          Uuid @map("tenant_id")
+  missionId         Uuid @map("mission_id")
+  sourceRevision    Int @map("source_revision")
+  routePlanRevision Int @map("route_plan_revision")
+  occurredAt        TimestamptzJsDate(3) @map("occurred_at")
+  shiftStart        TimestamptzJsDate(3) @map("shift_start")
+  shiftEnd          TimestamptzJsDate(3) @map("shift_end")
+  snapshotHash      Varchar(64) @map("snapshot_hash")
+  snapshot          Json(storage: jsonb)
+  mission           ImportedMission @relation(fields: [tenantId, missionId], references: [tenantId, id], onDelete: Restrict)
+  @@id([tenantId, missionId, sourceRevision])
+  @@check(expression: sql`source_revision > 0 AND route_plan_revision >= 0 AND shift_end > shift_start`, name: "mission_snapshot_valid_revision_and_shift")
+  @@map("mission_snapshots")
+}
+
+model IntegrationInbox {
+  tenantId      Uuid @map("tenant_id")
+  integrationId Uuid @map("integration_id")
+  eventId       Uuid @map("event_id")
+  eventHash     Varchar(64) @map("event_hash")
+  outcome       MissionInboxOutcome
+  processedAt   TimestamptzJsDate(3) @default(now()) @map("processed_at")
+  integration   TenantIntegration @relation(fields: [tenantId, integrationId], references: [tenantId, id], onDelete: Restrict)
+  @@id([tenantId, integrationId, eventId])
+  @@index([processedAt])
+  @@map("integration_inbox")
+}

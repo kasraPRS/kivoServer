@@ -1,0 +1,1005 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.configuration_deployments",
+    "label": "Create table \"configuration_deployments\"",
+    "summary": "Creates table \"configuration_deployments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "configuration_deployments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"configuration_deployments\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_deployments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"configuration_deployments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"configuration_deployments\"",
+        "sql": "CREATE TABLE \"public\".\"configuration_deployments\" (\n  \"applied_at\" timestamptz(3),\n  \"attempt_count\" int4 DEFAULT 0 NOT NULL,\n  \"configuration_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"failure_reason\" text,\n  \"id\" uuid NOT NULL,\n  \"published_at\" timestamptz(3),\n  \"received_at\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"configuration_deployments_status_check_18185ffb\" CHECK (\"status\" IN ('PENDING', 'PUBLISHED', 'RECEIVED', 'APPLIED', 'FAILED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"configuration_deployments\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_deployments\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"configuration_deployments\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.configuration_secrets",
+    "label": "Create table \"configuration_secrets\"",
+    "summary": "Creates table \"configuration_secrets\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "configuration_secrets"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"configuration_secrets\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_secrets\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"configuration_secrets\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"configuration_secrets\"",
+        "sql": "CREATE TABLE \"public\".\"configuration_secrets\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"encrypted_value\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"key_version\" character varying(50) NOT NULL,\n  \"purpose\" text NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"configuration_secrets_purpose_check_c893805b\" CHECK (\"purpose\" IN ('WIFI_PASSWORD'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"configuration_secrets\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_secrets\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"configuration_secrets\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.device_configurations",
+    "label": "Create table \"device_configurations\"",
+    "summary": "Creates table \"device_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "device_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"device_configurations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"device_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"device_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"device_configurations\"",
+        "sql": "CREATE TABLE \"public\".\"device_configurations\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"device_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"version\" int4 NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"device_configurations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"device_configurations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"device_configurations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.devices",
+    "label": "Create table \"devices\"",
+    "summary": "Creates table \"devices\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "devices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"devices\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"devices\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"devices\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"devices\"",
+        "sql": "CREATE TABLE \"public\".\"devices\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"device_id\" character varying(100) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" character varying(150),\n  \"status\" text DEFAULT 'REGISTERED' NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"devices_status_check_146b900d\" CHECK (\"status\" IN ('REGISTERED', 'ACTIVE', 'INACTIVE', 'DISABLED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"devices\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"devices\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"devices\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.mqtt_configurations",
+    "label": "Create table \"mqtt_configurations\"",
+    "summary": "Creates table \"mqtt_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "mqtt_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"mqtt_configurations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mqtt_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"mqtt_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"mqtt_configurations\"",
+        "sql": "CREATE TABLE \"public\".\"mqtt_configurations\" (\n  \"configuration_id\" uuid NOT NULL,\n  \"host\" character varying(255) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"port\" int4 NOT NULL,\n  \"use_tls\" bool DEFAULT false NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"mqtt_configurations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"mqtt_configurations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"mqtt_configurations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.wifi_configurations",
+    "label": "Create table \"wifi_configurations\"",
+    "summary": "Creates table \"wifi_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "wifi_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"wifi_configurations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"wifi_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"wifi_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"wifi_configurations\"",
+        "sql": "CREATE TABLE \"public\".\"wifi_configurations\" (\n  \"configuration_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"password_secret_id\" uuid NOT NULL,\n  \"ssid\" character varying(100) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"wifi_configurations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"wifi_configurations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"wifi_configurations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.device_configurations.device_configurations_device_id_version_key",
+    "label": "Add unique constraint on \"device_configurations\" (device_id, version)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "device_configurations_device_id_version_key",
+        "table": "device_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"device_configurations_device_id_version_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "device_configurations_device_id_version_key",
+          "public",
+          "\"public\".\"device_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"device_configurations_device_id_version_key\" on \"device_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"device_configurations_device_id_version_key\"",
+        "sql": "ALTER TABLE \"public\".\"device_configurations\" ADD CONSTRAINT \"device_configurations_device_id_version_key\" UNIQUE (\"device_id\", \"version\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"device_configurations_device_id_version_key\" exists on (device_id, version)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "device_configurations_device_id_version_key",
+          "public",
+          "\"public\".\"device_configurations\"",
+          "u",
+          "[\"device_id\",\"version\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.devices.devices_device_id_key",
+    "label": "Add unique constraint on \"devices\" (device_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "devices_device_id_key",
+        "table": "devices"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"devices_device_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "devices_device_id_key",
+          "public",
+          "\"public\".\"devices\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"devices_device_id_key\" on \"devices\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"devices_device_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"devices\" ADD CONSTRAINT \"devices_device_id_key\" UNIQUE (\"device_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"devices_device_id_key\" exists on (device_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "devices_device_id_key",
+          "public",
+          "\"public\".\"devices\"",
+          "u",
+          "[\"device_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.mqtt_configurations.mqtt_configurations_configuration_id_key",
+    "label": "Add unique constraint on \"mqtt_configurations\" (configuration_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "mqtt_configurations_configuration_id_key",
+        "table": "mqtt_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"mqtt_configurations_configuration_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "mqtt_configurations_configuration_id_key",
+          "public",
+          "\"public\".\"mqtt_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"mqtt_configurations_configuration_id_key\" on \"mqtt_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"mqtt_configurations_configuration_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"mqtt_configurations\" ADD CONSTRAINT \"mqtt_configurations_configuration_id_key\" UNIQUE (\"configuration_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"mqtt_configurations_configuration_id_key\" exists on (configuration_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "mqtt_configurations_configuration_id_key",
+          "public",
+          "\"public\".\"mqtt_configurations\"",
+          "u",
+          "[\"configuration_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.wifi_configurations.wifi_configurations_configuration_id_key",
+    "label": "Add unique constraint on \"wifi_configurations\" (configuration_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "wifi_configurations_configuration_id_key",
+        "table": "wifi_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"wifi_configurations_configuration_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "wifi_configurations_configuration_id_key",
+          "public",
+          "\"public\".\"wifi_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"wifi_configurations_configuration_id_key\" on \"wifi_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"wifi_configurations_configuration_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"wifi_configurations\" ADD CONSTRAINT \"wifi_configurations_configuration_id_key\" UNIQUE (\"configuration_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"wifi_configurations_configuration_id_key\" exists on (configuration_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "wifi_configurations_configuration_id_key",
+          "public",
+          "\"public\".\"wifi_configurations\"",
+          "u",
+          "[\"configuration_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.configuration_deployments.configuration_deployments_configuration_id_idx_d78def57",
+    "label": "Create index \"configuration_deployments_configuration_id_idx_d78def57\" on \"configuration_deployments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "configuration_deployments_configuration_id_idx_d78def57",
+        "table": "configuration_deployments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"configuration_deployments_configuration_id_idx_d78def57\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_deployments_configuration_id_idx_d78def57\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"configuration_deployments_configuration_id_idx_d78def57\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"configuration_deployments_configuration_id_idx_d78def57\"",
+        "sql": "CREATE INDEX \"configuration_deployments_configuration_id_idx_d78def57\" ON \"public\".\"configuration_deployments\" (\"configuration_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"configuration_deployments_configuration_id_idx_d78def57\" exists on \"configuration_deployments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_deployments_configuration_id_idx_d78def57\"",
+          "i",
+          "I",
+          "\"public\".\"configuration_deployments\"",
+          "btree",
+          "[\"configuration_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.configuration_deployments.configuration_deployments_configuration_id_status_idx_c683e8bf",
+    "label": "Create index \"configuration_deployments_configuration_id_status_idx_c683e8bf\" on \"configuration_deployments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "configuration_deployments_configuration_id_status_idx_c683e8bf",
+        "table": "configuration_deployments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"configuration_deployments_configuration_id_status_idx_c683e8bf\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_deployments_configuration_id_status_idx_c683e8bf\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"configuration_deployments_configuration_id_status_idx_c683e8bf\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"configuration_deployments_configuration_id_status_idx_c683e8bf\"",
+        "sql": "CREATE INDEX \"configuration_deployments_configuration_id_status_idx_c683e8bf\" ON \"public\".\"configuration_deployments\" (\"configuration_id\", \"status\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"configuration_deployments_configuration_id_status_idx_c683e8bf\" exists on \"configuration_deployments\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"configuration_deployments_configuration_id_status_idx_c683e8bf\"",
+          "i",
+          "I",
+          "\"public\".\"configuration_deployments\"",
+          "btree",
+          "[\"configuration_id\",\"status\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.device_configurations.device_configurations_device_id_created_at_idx_722ed4f4",
+    "label": "Create index \"device_configurations_device_id_created_at_idx_722ed4f4\" on \"device_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "device_configurations_device_id_created_at_idx_722ed4f4",
+        "table": "device_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"device_configurations_device_id_created_at_idx_722ed4f4\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"device_configurations_device_id_created_at_idx_722ed4f4\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"device_configurations_device_id_created_at_idx_722ed4f4\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"device_configurations_device_id_created_at_idx_722ed4f4\"",
+        "sql": "CREATE INDEX \"device_configurations_device_id_created_at_idx_722ed4f4\" ON \"public\".\"device_configurations\" (\"device_id\", \"created_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"device_configurations_device_id_created_at_idx_722ed4f4\" exists on \"device_configurations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"device_configurations_device_id_created_at_idx_722ed4f4\"",
+          "i",
+          "I",
+          "\"public\".\"device_configurations\"",
+          "btree",
+          "[\"device_id\",\"created_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.device_configurations.device_configurations_device_id_idx_8f329912",
+    "label": "Create index \"device_configurations_device_id_idx_8f329912\" on \"device_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "device_configurations_device_id_idx_8f329912",
+        "table": "device_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"device_configurations_device_id_idx_8f329912\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"device_configurations_device_id_idx_8f329912\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"device_configurations_device_id_idx_8f329912\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"device_configurations_device_id_idx_8f329912\"",
+        "sql": "CREATE INDEX \"device_configurations_device_id_idx_8f329912\" ON \"public\".\"device_configurations\" (\"device_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"device_configurations_device_id_idx_8f329912\" exists on \"device_configurations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"device_configurations_device_id_idx_8f329912\"",
+          "i",
+          "I",
+          "\"public\".\"device_configurations\"",
+          "btree",
+          "[\"device_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.wifi_configurations.wifi_configurations_password_secret_id_idx_5b06308c",
+    "label": "Create index \"wifi_configurations_password_secret_id_idx_5b06308c\" on \"wifi_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "wifi_configurations_password_secret_id_idx_5b06308c",
+        "table": "wifi_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"wifi_configurations_password_secret_id_idx_5b06308c\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"wifi_configurations_password_secret_id_idx_5b06308c\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"wifi_configurations_password_secret_id_idx_5b06308c\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"wifi_configurations_password_secret_id_idx_5b06308c\"",
+        "sql": "CREATE INDEX \"wifi_configurations_password_secret_id_idx_5b06308c\" ON \"public\".\"wifi_configurations\" (\"password_secret_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"wifi_configurations_password_secret_id_idx_5b06308c\" exists on \"wifi_configurations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"wifi_configurations_password_secret_id_idx_5b06308c\"",
+          "i",
+          "I",
+          "\"public\".\"wifi_configurations\"",
+          "btree",
+          "[\"password_secret_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.configuration_deployments.configuration_deployments_configuration_id_fkey",
+    "label": "Add foreign key \"configuration_deployments_configuration_id_fkey\" on \"configuration_deployments\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "configuration_deployments_configuration_id_fkey",
+        "table": "configuration_deployments"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"configuration_deployments_configuration_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "configuration_deployments_configuration_id_fkey",
+          "public",
+          "\"public\".\"configuration_deployments\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"configuration_deployments_configuration_id_fkey\" on \"configuration_deployments\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"configuration_deployments_configuration_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"configuration_deployments\"\nADD CONSTRAINT \"configuration_deployments_configuration_id_fkey\"\nFOREIGN KEY (\"configuration_id\")\nREFERENCES \"public\".\"device_configurations\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"configuration_deployments_configuration_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "configuration_deployments_configuration_id_fkey",
+          "public",
+          "\"public\".\"configuration_deployments\"",
+          "f",
+          "[\"configuration_id\"]",
+          "\"public\".\"device_configurations\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.device_configurations.device_configurations_device_id_fkey",
+    "label": "Add foreign key \"device_configurations_device_id_fkey\" on \"device_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "device_configurations_device_id_fkey",
+        "table": "device_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"device_configurations_device_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "device_configurations_device_id_fkey",
+          "public",
+          "\"public\".\"device_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"device_configurations_device_id_fkey\" on \"device_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"device_configurations_device_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"device_configurations\"\nADD CONSTRAINT \"device_configurations_device_id_fkey\"\nFOREIGN KEY (\"device_id\")\nREFERENCES \"public\".\"devices\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"device_configurations_device_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "device_configurations_device_id_fkey",
+          "public",
+          "\"public\".\"device_configurations\"",
+          "f",
+          "[\"device_id\"]",
+          "\"public\".\"devices\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.mqtt_configurations.mqtt_configurations_configuration_id_fkey",
+    "label": "Add foreign key \"mqtt_configurations_configuration_id_fkey\" on \"mqtt_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "mqtt_configurations_configuration_id_fkey",
+        "table": "mqtt_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"mqtt_configurations_configuration_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "mqtt_configurations_configuration_id_fkey",
+          "public",
+          "\"public\".\"mqtt_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"mqtt_configurations_configuration_id_fkey\" on \"mqtt_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"mqtt_configurations_configuration_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"mqtt_configurations\"\nADD CONSTRAINT \"mqtt_configurations_configuration_id_fkey\"\nFOREIGN KEY (\"configuration_id\")\nREFERENCES \"public\".\"device_configurations\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"mqtt_configurations_configuration_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "mqtt_configurations_configuration_id_fkey",
+          "public",
+          "\"public\".\"mqtt_configurations\"",
+          "f",
+          "[\"configuration_id\"]",
+          "\"public\".\"device_configurations\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.wifi_configurations.wifi_configurations_configuration_id_fkey",
+    "label": "Add foreign key \"wifi_configurations_configuration_id_fkey\" on \"wifi_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "wifi_configurations_configuration_id_fkey",
+        "table": "wifi_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"wifi_configurations_configuration_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "wifi_configurations_configuration_id_fkey",
+          "public",
+          "\"public\".\"wifi_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"wifi_configurations_configuration_id_fkey\" on \"wifi_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"wifi_configurations_configuration_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"wifi_configurations\"\nADD CONSTRAINT \"wifi_configurations_configuration_id_fkey\"\nFOREIGN KEY (\"configuration_id\")\nREFERENCES \"public\".\"device_configurations\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"wifi_configurations_configuration_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "wifi_configurations_configuration_id_fkey",
+          "public",
+          "\"public\".\"wifi_configurations\"",
+          "f",
+          "[\"configuration_id\"]",
+          "\"public\".\"device_configurations\"",
+          "[\"id\"]",
+          "c",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.wifi_configurations.wifi_configurations_password_secret_id_fkey",
+    "label": "Add foreign key \"wifi_configurations_password_secret_id_fkey\" on \"wifi_configurations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "wifi_configurations_password_secret_id_fkey",
+        "table": "wifi_configurations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"wifi_configurations_password_secret_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "wifi_configurations_password_secret_id_fkey",
+          "public",
+          "\"public\".\"wifi_configurations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"wifi_configurations_password_secret_id_fkey\" on \"wifi_configurations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"wifi_configurations_password_secret_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"wifi_configurations\"\nADD CONSTRAINT \"wifi_configurations_password_secret_id_fkey\"\nFOREIGN KEY (\"password_secret_id\")\nREFERENCES \"public\".\"configuration_secrets\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"wifi_configurations_password_secret_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "wifi_configurations_password_secret_id_fkey",
+          "public",
+          "\"public\".\"wifi_configurations\"",
+          "f",
+          "[\"password_secret_id\"]",
+          "\"public\".\"configuration_secrets\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

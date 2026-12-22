@@ -1,0 +1,85 @@
+
+services:
+  postgres:
+    image: postgres:17
+    container_name: kivo-postgres
+
+    environment:
+      POSTGRES_DB: kivo
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "icscore@123456"
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - kivo_postgres_data:/var/lib/postgresql/data
+
+    networks:
+      default:
+        aliases:
+          - postgres
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'pg_isready -h 127.0.0.1 -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+    restart: unless-stopped
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    container_name: kivo-api
+
+    ports:
+      - "3000:3000"
+
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      HOST: 0.0.0.0
+
+      DATABASE_URL: "postgresql://postgres:icscore%40123456@postgres:5432/kivo?schema=public"
+
+      RABBITMQ_HOST: kivo-rabbitmq
+      RABBITMQ_PORT: 5672
+      RABBITMQ_USERNAME: kivo_admin
+      RABBITMQ_PASSWORD: "${RABBITMQ_PASSWORD}"
+      RABBITMQ_VHOST: /
+
+      KIVO_MISSION_INGRESS_QUEUE: "${KIVO_MISSION_INGRESS_QUEUE}"
+      KIVO_VERIFIED_MISSION_INGRESS_QUEUE: "${KIVO_VERIFIED_MISSION_INGRESS_QUEUE}"
+      KIVO_MISSION_DLQ: "${KIVO_MISSION_DLQ}"
+
+    networks:
+      - default
+      - kivo-integration
+
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+    command:
+      - sh
+      - -c
+      - ./node_modules/.bin/prisma db migrate --no-advance-ref && exec node dist/main.js
+
+    restart: unless-stopped
+
+volumes:
+  kivo_postgres_data:
+
+networks:
+  default:
+    driver: bridge
+
+  kivo-integration:
+    external: true
+    name: kivo-integration

@@ -1,0 +1,1329 @@
+[
+  {
+    "id": "table.external_systems",
+    "label": "Create table \"external_systems\"",
+    "summary": "Creates table \"external_systems\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "external_systems"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"external_systems\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"external_systems\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"external_systems\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"external_systems\"",
+        "sql": "CREATE TABLE \"public\".\"external_systems\" (\n  \"id\" uuid NOT NULL,\n  \"key\" character varying(100) NOT NULL,\n  \"name\" character varying(150) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"external_systems\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"external_systems\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"external_systems\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.imported_missions",
+    "label": "Create table \"imported_missions\"",
+    "summary": "Creates table \"imported_missions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "imported_missions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"imported_missions\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"imported_missions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"imported_missions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"imported_missions\"",
+        "sql": "CREATE TABLE \"public\".\"imported_missions\" (\n  \"external_mission_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"integration_id\" uuid NOT NULL,\n  \"latest_revision\" int4 NOT NULL,\n  \"tenant_id\" uuid NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"imported_mission_positive_revision_d32cbaa3\" CHECK (latest_revision > 0)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"imported_missions\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"imported_missions\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"imported_missions\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.integration_inbox",
+    "label": "Create table \"integration_inbox\"",
+    "summary": "Creates table \"integration_inbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "integration_inbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"integration_inbox\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"integration_inbox\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"integration_inbox\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"integration_inbox\"",
+        "sql": "CREATE TABLE \"public\".\"integration_inbox\" (\n  \"event_hash\" character varying(64) NOT NULL,\n  \"event_id\" uuid NOT NULL,\n  \"integration_id\" uuid NOT NULL,\n  \"outcome\" text NOT NULL,\n  \"processed_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"tenant_id\" uuid NOT NULL,\n  PRIMARY KEY (\"tenant_id\", \"integration_id\", \"event_id\"),\n  CONSTRAINT \"integration_inbox_outcome_check_7d0ba3e2\" CHECK (\"outcome\" IN ('APPLIED', 'STALE', 'DUPLICATE_REVISION', 'REVISION_CONFLICT'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"integration_inbox\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"integration_inbox\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"integration_inbox\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.mission_snapshots",
+    "label": "Create table \"mission_snapshots\"",
+    "summary": "Creates table \"mission_snapshots\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "mission_snapshots"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"mission_snapshots\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mission_snapshots\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"mission_snapshots\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"mission_snapshots\"",
+        "sql": "CREATE TABLE \"public\".\"mission_snapshots\" (\n  \"mission_id\" uuid NOT NULL,\n  \"occurred_at\" timestamptz(3) NOT NULL,\n  \"route_plan_revision\" int4 NOT NULL,\n  \"shift_end\" timestamptz(3) NOT NULL,\n  \"shift_start\" timestamptz(3) NOT NULL,\n  \"snapshot\" jsonb NOT NULL,\n  \"snapshot_hash\" character varying(64) NOT NULL,\n  \"source_revision\" int4 NOT NULL,\n  \"tenant_id\" uuid NOT NULL,\n  PRIMARY KEY (\"tenant_id\", \"mission_id\", \"source_revision\"),\n  CONSTRAINT \"mission_snapshot_valid_revision_and_shift_74058b94\" CHECK (source_revision > 0 AND route_plan_revision >= 0 AND shift_end > shift_start)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"mission_snapshots\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"mission_snapshots\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"mission_snapshots\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.organizations",
+    "label": "Create table \"organizations\"",
+    "summary": "Creates table \"organizations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "organizations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"organizations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"organizations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"organizations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"organizations\"",
+        "sql": "CREATE TABLE \"public\".\"organizations\" (\n  \"id\" uuid NOT NULL,\n  \"key\" character varying(100) NOT NULL,\n  \"name\" character varying(150) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"organizations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"organizations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"organizations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.tenant_integrations",
+    "label": "Create table \"tenant_integrations\"",
+    "summary": "Creates table \"tenant_integrations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "tenant_integrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"tenant_integrations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tenant_integrations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"tenant_integrations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"tenant_integrations\"",
+        "sql": "CREATE TABLE \"public\".\"tenant_integrations\" (\n  \"enabled\" bool DEFAULT false NOT NULL,\n  \"external_system_id\" uuid NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"ingress_key\" character varying(150) NOT NULL,\n  \"tenant_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"tenant_integrations\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"tenant_integrations\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"tenant_integrations\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.tenants",
+    "label": "Create table \"tenants\"",
+    "summary": "Creates table \"tenants\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "tenants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"tenants\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tenants\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"tenants\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"tenants\"",
+        "sql": "CREATE TABLE \"public\".\"tenants\" (\n  \"id\" uuid NOT NULL,\n  \"key\" character varying(100) NOT NULL,\n  \"name\" character varying(150) NOT NULL,\n  \"organization_id\" uuid NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"tenants\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"tenants\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"tenants\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.external_systems.external_systems_key_key",
+    "label": "Add unique constraint on \"external_systems\" (key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "external_systems_key_key",
+        "table": "external_systems"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"external_systems_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "external_systems_key_key",
+          "public",
+          "\"public\".\"external_systems\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"external_systems_key_key\" on \"external_systems\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"external_systems_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"external_systems\" ADD CONSTRAINT \"external_systems_key_key\" UNIQUE (\"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"external_systems_key_key\" exists on (key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "external_systems_key_key",
+          "public",
+          "\"public\".\"external_systems\"",
+          "u",
+          "[\"key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.imported_missions.imported_missions_tenant_id_id_key",
+    "label": "Add unique constraint on \"imported_missions\" (tenant_id, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "imported_missions_tenant_id_id_key",
+        "table": "imported_missions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"imported_missions_tenant_id_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "imported_missions_tenant_id_id_key",
+          "public",
+          "\"public\".\"imported_missions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"imported_missions_tenant_id_id_key\" on \"imported_missions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"imported_missions_tenant_id_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"imported_missions\" ADD CONSTRAINT \"imported_missions_tenant_id_id_key\" UNIQUE (\"tenant_id\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"imported_missions_tenant_id_id_key\" exists on (tenant_id, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "imported_missions_tenant_id_id_key",
+          "public",
+          "\"public\".\"imported_missions\"",
+          "u",
+          "[\"tenant_id\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.imported_missions.imported_missions_tenant_id_integration_id_external_mission_id_",
+    "label": "Add unique constraint on \"imported_missions\" (tenant_id, integration_id, external_mission_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "imported_missions_tenant_id_integration_id_external_mission_id_",
+        "table": "imported_missions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"imported_missions_tenant_id_integration_id_external_mission_id_\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "imported_missions_tenant_id_integration_id_external_mission_id_",
+          "public",
+          "\"public\".\"imported_missions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"imported_missions_tenant_id_integration_id_external_mission_id_\" on \"imported_missions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"imported_missions_tenant_id_integration_id_external_mission_id_\"",
+        "sql": "ALTER TABLE \"public\".\"imported_missions\" ADD CONSTRAINT \"imported_missions_tenant_id_integration_id_external_mission_id_\" UNIQUE (\"tenant_id\", \"integration_id\", \"external_mission_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"imported_missions_tenant_id_integration_id_external_mission_id_\" exists on (tenant_id, integration_id, external_mission_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "imported_missions_tenant_id_integration_id_external_mission_id_",
+          "public",
+          "\"public\".\"imported_missions\"",
+          "u",
+          "[\"tenant_id\",\"integration_id\",\"external_mission_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.organizations.organizations_key_key",
+    "label": "Add unique constraint on \"organizations\" (key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "organizations_key_key",
+        "table": "organizations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"organizations_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "organizations_key_key",
+          "public",
+          "\"public\".\"organizations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"organizations_key_key\" on \"organizations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"organizations_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"organizations\" ADD CONSTRAINT \"organizations_key_key\" UNIQUE (\"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"organizations_key_key\" exists on (key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "organizations_key_key",
+          "public",
+          "\"public\".\"organizations\"",
+          "u",
+          "[\"key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.tenant_integrations.tenant_integrations_ingress_key_key",
+    "label": "Add unique constraint on \"tenant_integrations\" (ingress_key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "tenant_integrations_ingress_key_key",
+        "table": "tenant_integrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"tenant_integrations_ingress_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tenant_integrations_ingress_key_key",
+          "public",
+          "\"public\".\"tenant_integrations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"tenant_integrations_ingress_key_key\" on \"tenant_integrations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"tenant_integrations_ingress_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"tenant_integrations\" ADD CONSTRAINT \"tenant_integrations_ingress_key_key\" UNIQUE (\"ingress_key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"tenant_integrations_ingress_key_key\" exists on (ingress_key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "tenant_integrations_ingress_key_key",
+          "public",
+          "\"public\".\"tenant_integrations\"",
+          "u",
+          "[\"ingress_key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.tenant_integrations.tenant_integrations_tenant_id_id_key",
+    "label": "Add unique constraint on \"tenant_integrations\" (tenant_id, id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "tenant_integrations_tenant_id_id_key",
+        "table": "tenant_integrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"tenant_integrations_tenant_id_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tenant_integrations_tenant_id_id_key",
+          "public",
+          "\"public\".\"tenant_integrations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"tenant_integrations_tenant_id_id_key\" on \"tenant_integrations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"tenant_integrations_tenant_id_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"tenant_integrations\" ADD CONSTRAINT \"tenant_integrations_tenant_id_id_key\" UNIQUE (\"tenant_id\", \"id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"tenant_integrations_tenant_id_id_key\" exists on (tenant_id, id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "tenant_integrations_tenant_id_id_key",
+          "public",
+          "\"public\".\"tenant_integrations\"",
+          "u",
+          "[\"tenant_id\",\"id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.tenants.tenants_organization_id_key_key",
+    "label": "Add unique constraint on \"tenants\" (organization_id, key)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "tenants_organization_id_key_key",
+        "table": "tenants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"tenants_organization_id_key_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tenants_organization_id_key_key",
+          "public",
+          "\"public\".\"tenants\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"tenants_organization_id_key_key\" on \"tenants\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"tenants_organization_id_key_key\"",
+        "sql": "ALTER TABLE \"public\".\"tenants\" ADD CONSTRAINT \"tenants_organization_id_key_key\" UNIQUE (\"organization_id\", \"key\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"tenants_organization_id_key_key\" exists on (organization_id, key)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "tenants_organization_id_key_key",
+          "public",
+          "\"public\".\"tenants\"",
+          "u",
+          "[\"organization_id\",\"key\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.imported_missions.imported_missions_tenant_id_integration_id_idx_3a915ba6",
+    "label": "Create index \"imported_missions_tenant_id_integration_id_idx_3a915ba6\" on \"imported_missions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "imported_missions_tenant_id_integration_id_idx_3a915ba6",
+        "table": "imported_missions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"imported_missions_tenant_id_integration_id_idx_3a915ba6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"imported_missions_tenant_id_integration_id_idx_3a915ba6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"imported_missions_tenant_id_integration_id_idx_3a915ba6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"imported_missions_tenant_id_integration_id_idx_3a915ba6\"",
+        "sql": "CREATE INDEX \"imported_missions_tenant_id_integration_id_idx_3a915ba6\" ON \"public\".\"imported_missions\" (\"tenant_id\", \"integration_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"imported_missions_tenant_id_integration_id_idx_3a915ba6\" exists on \"imported_missions\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"imported_missions_tenant_id_integration_id_idx_3a915ba6\"",
+          "i",
+          "I",
+          "\"public\".\"imported_missions\"",
+          "btree",
+          "[\"tenant_id\",\"integration_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.integration_inbox.integration_inbox_processed_at_idx_34cde4f8",
+    "label": "Create index \"integration_inbox_processed_at_idx_34cde4f8\" on \"integration_inbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "integration_inbox_processed_at_idx_34cde4f8",
+        "table": "integration_inbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"integration_inbox_processed_at_idx_34cde4f8\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"integration_inbox_processed_at_idx_34cde4f8\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"integration_inbox_processed_at_idx_34cde4f8\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"integration_inbox_processed_at_idx_34cde4f8\"",
+        "sql": "CREATE INDEX \"integration_inbox_processed_at_idx_34cde4f8\" ON \"public\".\"integration_inbox\" (\"processed_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"integration_inbox_processed_at_idx_34cde4f8\" exists on \"integration_inbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"integration_inbox_processed_at_idx_34cde4f8\"",
+          "i",
+          "I",
+          "\"public\".\"integration_inbox\"",
+          "btree",
+          "[\"processed_at\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.integration_inbox.integration_inbox_tenant_id_integration_id_idx_3a915ba6",
+    "label": "Create index \"integration_inbox_tenant_id_integration_id_idx_3a915ba6\" on \"integration_inbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "integration_inbox_tenant_id_integration_id_idx_3a915ba6",
+        "table": "integration_inbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"integration_inbox_tenant_id_integration_id_idx_3a915ba6\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"integration_inbox_tenant_id_integration_id_idx_3a915ba6\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"integration_inbox_tenant_id_integration_id_idx_3a915ba6\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"integration_inbox_tenant_id_integration_id_idx_3a915ba6\"",
+        "sql": "CREATE INDEX \"integration_inbox_tenant_id_integration_id_idx_3a915ba6\" ON \"public\".\"integration_inbox\" (\"tenant_id\", \"integration_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"integration_inbox_tenant_id_integration_id_idx_3a915ba6\" exists on \"integration_inbox\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"integration_inbox_tenant_id_integration_id_idx_3a915ba6\"",
+          "i",
+          "I",
+          "\"public\".\"integration_inbox\"",
+          "btree",
+          "[\"tenant_id\",\"integration_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.mission_snapshots.mission_snapshots_tenant_id_mission_id_idx_79cdedcb",
+    "label": "Create index \"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\" on \"mission_snapshots\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "mission_snapshots_tenant_id_mission_id_idx_79cdedcb",
+        "table": "mission_snapshots"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\"",
+        "sql": "CREATE INDEX \"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\" ON \"public\".\"mission_snapshots\" (\"tenant_id\", \"mission_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\" exists on \"mission_snapshots\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"mission_snapshots_tenant_id_mission_id_idx_79cdedcb\"",
+          "i",
+          "I",
+          "\"public\".\"mission_snapshots\"",
+          "btree",
+          "[\"tenant_id\",\"mission_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tenant_integrations.tenant_integrations_external_system_id_idx_92345d81",
+    "label": "Create index \"tenant_integrations_external_system_id_idx_92345d81\" on \"tenant_integrations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tenant_integrations_external_system_id_idx_92345d81",
+        "table": "tenant_integrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tenant_integrations_external_system_id_idx_92345d81\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tenant_integrations_external_system_id_idx_92345d81\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tenant_integrations_external_system_id_idx_92345d81\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tenant_integrations_external_system_id_idx_92345d81\"",
+        "sql": "CREATE INDEX \"tenant_integrations_external_system_id_idx_92345d81\" ON \"public\".\"tenant_integrations\" (\"external_system_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tenant_integrations_external_system_id_idx_92345d81\" exists on \"tenant_integrations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tenant_integrations_external_system_id_idx_92345d81\"",
+          "i",
+          "I",
+          "\"public\".\"tenant_integrations\"",
+          "btree",
+          "[\"external_system_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tenant_integrations.tenant_integrations_tenant_id_idx_41c0d441",
+    "label": "Create index \"tenant_integrations_tenant_id_idx_41c0d441\" on \"tenant_integrations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tenant_integrations_tenant_id_idx_41c0d441",
+        "table": "tenant_integrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tenant_integrations_tenant_id_idx_41c0d441\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tenant_integrations_tenant_id_idx_41c0d441\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tenant_integrations_tenant_id_idx_41c0d441\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tenant_integrations_tenant_id_idx_41c0d441\"",
+        "sql": "CREATE INDEX \"tenant_integrations_tenant_id_idx_41c0d441\" ON \"public\".\"tenant_integrations\" (\"tenant_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tenant_integrations_tenant_id_idx_41c0d441\" exists on \"tenant_integrations\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tenant_integrations_tenant_id_idx_41c0d441\"",
+          "i",
+          "I",
+          "\"public\".\"tenant_integrations\"",
+          "btree",
+          "[\"tenant_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.tenants.tenants_organization_id_idx_1a5cd3f5",
+    "label": "Create index \"tenants_organization_id_idx_1a5cd3f5\" on \"tenants\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "tenants_organization_id_idx_1a5cd3f5",
+        "table": "tenants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"tenants_organization_id_idx_1a5cd3f5\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"tenants_organization_id_idx_1a5cd3f5\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"tenants_organization_id_idx_1a5cd3f5\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"tenants_organization_id_idx_1a5cd3f5\"",
+        "sql": "CREATE INDEX \"tenants_organization_id_idx_1a5cd3f5\" ON \"public\".\"tenants\" (\"organization_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"tenants_organization_id_idx_1a5cd3f5\" exists on \"tenants\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"tenants_organization_id_idx_1a5cd3f5\"",
+          "i",
+          "I",
+          "\"public\".\"tenants\"",
+          "btree",
+          "[\"organization_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.imported_missions.imported_missions_tenant_id_integration_id_fkey",
+    "label": "Add foreign key \"imported_missions_tenant_id_integration_id_fkey\" on \"imported_missions\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "imported_missions_tenant_id_integration_id_fkey",
+        "table": "imported_missions"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"imported_missions_tenant_id_integration_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "imported_missions_tenant_id_integration_id_fkey",
+          "public",
+          "\"public\".\"imported_missions\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"imported_missions_tenant_id_integration_id_fkey\" on \"imported_missions\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"imported_missions_tenant_id_integration_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"imported_missions\"\nADD CONSTRAINT \"imported_missions_tenant_id_integration_id_fkey\"\nFOREIGN KEY (\"tenant_id\", \"integration_id\")\nREFERENCES \"public\".\"tenant_integrations\" (\"tenant_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"imported_missions_tenant_id_integration_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "imported_missions_tenant_id_integration_id_fkey",
+          "public",
+          "\"public\".\"imported_missions\"",
+          "f",
+          "[\"tenant_id\",\"integration_id\"]",
+          "\"public\".\"tenant_integrations\"",
+          "[\"tenant_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.integration_inbox.integration_inbox_tenant_id_integration_id_fkey",
+    "label": "Add foreign key \"integration_inbox_tenant_id_integration_id_fkey\" on \"integration_inbox\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "integration_inbox_tenant_id_integration_id_fkey",
+        "table": "integration_inbox"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"integration_inbox_tenant_id_integration_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "integration_inbox_tenant_id_integration_id_fkey",
+          "public",
+          "\"public\".\"integration_inbox\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"integration_inbox_tenant_id_integration_id_fkey\" on \"integration_inbox\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"integration_inbox_tenant_id_integration_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"integration_inbox\"\nADD CONSTRAINT \"integration_inbox_tenant_id_integration_id_fkey\"\nFOREIGN KEY (\"tenant_id\", \"integration_id\")\nREFERENCES \"public\".\"tenant_integrations\" (\"tenant_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"integration_inbox_tenant_id_integration_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "integration_inbox_tenant_id_integration_id_fkey",
+          "public",
+          "\"public\".\"integration_inbox\"",
+          "f",
+          "[\"tenant_id\",\"integration_id\"]",
+          "\"public\".\"tenant_integrations\"",
+          "[\"tenant_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.mission_snapshots.mission_snapshots_tenant_id_mission_id_fkey",
+    "label": "Add foreign key \"mission_snapshots_tenant_id_mission_id_fkey\" on \"mission_snapshots\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "mission_snapshots_tenant_id_mission_id_fkey",
+        "table": "mission_snapshots"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"mission_snapshots_tenant_id_mission_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "mission_snapshots_tenant_id_mission_id_fkey",
+          "public",
+          "\"public\".\"mission_snapshots\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"mission_snapshots_tenant_id_mission_id_fkey\" on \"mission_snapshots\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"mission_snapshots_tenant_id_mission_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"mission_snapshots\"\nADD CONSTRAINT \"mission_snapshots_tenant_id_mission_id_fkey\"\nFOREIGN KEY (\"tenant_id\", \"mission_id\")\nREFERENCES \"public\".\"imported_missions\" (\"tenant_id\", \"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"mission_snapshots_tenant_id_mission_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "mission_snapshots_tenant_id_mission_id_fkey",
+          "public",
+          "\"public\".\"mission_snapshots\"",
+          "f",
+          "[\"tenant_id\",\"mission_id\"]",
+          "\"public\".\"imported_missions\"",
+          "[\"tenant_id\",\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.tenant_integrations.tenant_integrations_tenant_id_fkey",
+    "label": "Add foreign key \"tenant_integrations_tenant_id_fkey\" on \"tenant_integrations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "tenant_integrations_tenant_id_fkey",
+        "table": "tenant_integrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"tenant_integrations_tenant_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tenant_integrations_tenant_id_fkey",
+          "public",
+          "\"public\".\"tenant_integrations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"tenant_integrations_tenant_id_fkey\" on \"tenant_integrations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"tenant_integrations_tenant_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"tenant_integrations\"\nADD CONSTRAINT \"tenant_integrations_tenant_id_fkey\"\nFOREIGN KEY (\"tenant_id\")\nREFERENCES \"public\".\"tenants\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"tenant_integrations_tenant_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "tenant_integrations_tenant_id_fkey",
+          "public",
+          "\"public\".\"tenant_integrations\"",
+          "f",
+          "[\"tenant_id\"]",
+          "\"public\".\"tenants\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.tenant_integrations.tenant_integrations_external_system_id_fkey",
+    "label": "Add foreign key \"tenant_integrations_external_system_id_fkey\" on \"tenant_integrations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "tenant_integrations_external_system_id_fkey",
+        "table": "tenant_integrations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"tenant_integrations_external_system_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tenant_integrations_external_system_id_fkey",
+          "public",
+          "\"public\".\"tenant_integrations\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"tenant_integrations_external_system_id_fkey\" on \"tenant_integrations\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"tenant_integrations_external_system_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"tenant_integrations\"\nADD CONSTRAINT \"tenant_integrations_external_system_id_fkey\"\nFOREIGN KEY (\"external_system_id\")\nREFERENCES \"public\".\"external_systems\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"tenant_integrations_external_system_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "tenant_integrations_external_system_id_fkey",
+          "public",
+          "\"public\".\"tenant_integrations\"",
+          "f",
+          "[\"external_system_id\"]",
+          "\"public\".\"external_systems\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.tenants.tenants_organization_id_fkey",
+    "label": "Add foreign key \"tenants_organization_id_fkey\" on \"tenants\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "tenants_organization_id_fkey",
+        "table": "tenants"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"tenants_organization_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "tenants_organization_id_fkey",
+          "public",
+          "\"public\".\"tenants\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"tenants_organization_id_fkey\" on \"tenants\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"tenants_organization_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"tenants\"\nADD CONSTRAINT \"tenants_organization_id_fkey\"\nFOREIGN KEY (\"organization_id\")\nREFERENCES \"public\".\"organizations\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"tenants_organization_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "tenants_organization_id_fkey",
+          "public",
+          "\"public\".\"tenants\"",
+          "f",
+          "[\"organization_id\"]",
+          "\"public\".\"organizations\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]
