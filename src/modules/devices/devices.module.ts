@@ -3,7 +3,7 @@ import { CreateDeviceUseCase } from "./application/use-cases/CreateDeviceUseCase
 import { GetDeviceByCodeUseCase } from "./application/use-cases/GetDeviceByCodeUseCase.js";
 import { GetDeviceByIdUseCase } from "./application/use-cases/GetDeviceByIdQuery.js";
 import { ListDevicesUseCase } from "./application/use-cases/ListDevicesUseCase.js";
-import { PrismaDeviceRepository } from "./infrastructure/repositories/PrismaRepository.js";
+import { PrismaDeviceRepository } from "./infrastructure/repositories/PrismaDeviceRepository.js";
 import { DeviceController } from "./presentation/http/DeviceController.js";
 import { createDeviceRouter } from "./presentation/http/DeviceRoutes.js";
 

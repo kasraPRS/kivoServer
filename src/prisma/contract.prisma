@@ -212,3 +212,18 @@ model IntegrationInbox {
   @@index([processedAt])
   @@map("integration_inbox")
 }
+
+
+model DeviceVehicleBinding {
+  id               Uuid @id @onCreate(uuid())
+  deviceId         Uuid @map("device_id")
+  externalVehicleId Int @map("external_vehicle_id")
+
+  device           Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
+
+  createdAt        TimestamptzJsDate(3) @default(now()) @map("created_at")
+  updatedAt       temporal.UpdatedAt            @map("updated_at")
+  @@unique([deviceId, externalVehicleId])
+  @@unique([externalVehicleId])
+  @@map("device_vehicle_bindings")
+}
