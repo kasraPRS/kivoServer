@@ -1,0 +1,247 @@
+[
+  {
+    "id": "table.device_vehicle_bindings",
+    "label": "Create table \"device_vehicle_bindings\"",
+    "summary": "Creates table \"device_vehicle_bindings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "device_vehicle_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"device_vehicle_bindings\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"device_vehicle_bindings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"device_vehicle_bindings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"device_vehicle_bindings\"",
+        "sql": "CREATE TABLE \"public\".\"device_vehicle_bindings\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"device_id\" uuid NOT NULL,\n  \"external_vehicle_id\" int4 NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"updated_at\" timestamptz(3) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"device_vehicle_bindings\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": [
+          "\"public\".\"device_vehicle_bindings\"",
+          "r",
+          "p"
+        ],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"device_vehicle_bindings\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.device_vehicle_bindings.device_vehicle_bindings_device_id_external_vehicle_id_key",
+    "label": "Add unique constraint on \"device_vehicle_bindings\" (device_id, external_vehicle_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "device_vehicle_bindings_device_id_external_vehicle_id_key",
+        "table": "device_vehicle_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"device_vehicle_bindings_device_id_external_vehicle_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "device_vehicle_bindings_device_id_external_vehicle_id_key",
+          "public",
+          "\"public\".\"device_vehicle_bindings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"device_vehicle_bindings_device_id_external_vehicle_id_key\" on \"device_vehicle_bindings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"device_vehicle_bindings_device_id_external_vehicle_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"device_vehicle_bindings\" ADD CONSTRAINT \"device_vehicle_bindings_device_id_external_vehicle_id_key\" UNIQUE (\"device_id\", \"external_vehicle_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"device_vehicle_bindings_device_id_external_vehicle_id_key\" exists on (device_id, external_vehicle_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "device_vehicle_bindings_device_id_external_vehicle_id_key",
+          "public",
+          "\"public\".\"device_vehicle_bindings\"",
+          "u",
+          "[\"device_id\",\"external_vehicle_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.device_vehicle_bindings.device_vehicle_bindings_external_vehicle_id_key",
+    "label": "Add unique constraint on \"device_vehicle_bindings\" (external_vehicle_id)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "device_vehicle_bindings_external_vehicle_id_key",
+        "table": "device_vehicle_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"device_vehicle_bindings_external_vehicle_id_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "device_vehicle_bindings_external_vehicle_id_key",
+          "public",
+          "\"public\".\"device_vehicle_bindings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"device_vehicle_bindings_external_vehicle_id_key\" on \"device_vehicle_bindings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"device_vehicle_bindings_external_vehicle_id_key\"",
+        "sql": "ALTER TABLE \"public\".\"device_vehicle_bindings\" ADD CONSTRAINT \"device_vehicle_bindings_external_vehicle_id_key\" UNIQUE (\"external_vehicle_id\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"device_vehicle_bindings_external_vehicle_id_key\" exists on (external_vehicle_id)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "device_vehicle_bindings_external_vehicle_id_key",
+          "public",
+          "\"public\".\"device_vehicle_bindings\"",
+          "u",
+          "[\"external_vehicle_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.device_vehicle_bindings.device_vehicle_bindings_device_id_idx_8f329912",
+    "label": "Create index \"device_vehicle_bindings_device_id_idx_8f329912\" on \"device_vehicle_bindings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "device_vehicle_bindings_device_id_idx_8f329912",
+        "table": "device_vehicle_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"device_vehicle_bindings_device_id_idx_8f329912\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"device_vehicle_bindings_device_id_idx_8f329912\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"device_vehicle_bindings_device_id_idx_8f329912\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"device_vehicle_bindings_device_id_idx_8f329912\"",
+        "sql": "CREATE INDEX \"device_vehicle_bindings_device_id_idx_8f329912\" ON \"public\".\"device_vehicle_bindings\" (\"device_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"device_vehicle_bindings_device_id_idx_8f329912\" exists on \"device_vehicle_bindings\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND (\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"device_vehicle_bindings_device_id_idx_8f329912\"",
+          "i",
+          "I",
+          "\"public\".\"device_vehicle_bindings\"",
+          "btree",
+          "[\"device_id\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.device_vehicle_bindings.device_vehicle_bindings_device_id_fkey",
+    "label": "Add foreign key \"device_vehicle_bindings_device_id_fkey\" on \"device_vehicle_bindings\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "device_vehicle_bindings_device_id_fkey",
+        "table": "device_vehicle_bindings"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"device_vehicle_bindings_device_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "device_vehicle_bindings_device_id_fkey",
+          "public",
+          "\"public\".\"device_vehicle_bindings\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"device_vehicle_bindings_device_id_fkey\" on \"device_vehicle_bindings\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"device_vehicle_bindings_device_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"device_vehicle_bindings\"\nADD CONSTRAINT \"device_vehicle_bindings_device_id_fkey\"\nFOREIGN KEY (\"device_id\")\nREFERENCES \"public\".\"devices\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"device_vehicle_bindings_device_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "device_vehicle_bindings_device_id_fkey",
+          "public",
+          "\"public\".\"device_vehicle_bindings\"",
+          "f",
+          "[\"device_id\"]",
+          "\"public\".\"devices\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]

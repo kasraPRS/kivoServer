@@ -16,7 +16,6 @@ export class CreateVihecleBindingUseCase {
       id: randomUUID(),
       deviceId: input.device.deviceId,
       externalVehicleId: 0,
-      device: input.device,
       createdAt: now,
       updatedAt: now,
     });

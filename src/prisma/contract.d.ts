@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'4e548466ea177628ad161efef4a2cef0a85e22dd68ba136f0953be0330589155'>;
+  StorageHashBase<'5b9085dc877ec7e30ab2cf959dac6cd63227cff9c5c100804686a4b7cf80a00a'>;
 export type ExecutionHash =
-  ExecutionHashBase<'272279ce4dd6239d5bbe373d0d50edb34d6d76e3571ff0756cb47773b7143f29'>;
+  ExecutionHashBase<'944b6c22751592ef9fce7f3d8eda0e3ee6c43e761306da69814034de30f83a47'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -398,6 +398,15 @@ export namespace Models {
     wifi: public_WifiConfiguration | null;
     readonly [RelationKeys]?: 'deployments' | 'device' | 'mqtt' | 'wifi';
   };
+  export type public_DeviceVehicleBinding = {
+    createdAt: FieldOutputTypes['public']['DeviceVehicleBinding']['createdAt'];
+    deviceId: FieldOutputTypes['public']['DeviceVehicleBinding']['deviceId'];
+    externalVehicleId: FieldOutputTypes['public']['DeviceVehicleBinding']['externalVehicleId'];
+    id: FieldOutputTypes['public']['DeviceVehicleBinding']['id'];
+    updatedAt: FieldOutputTypes['public']['DeviceVehicleBinding']['updatedAt'];
+    device: public_Device;
+    readonly [RelationKeys]?: 'device';
+  };
   export type public_ExternalSystem = {
     id: FieldOutputTypes['public']['ExternalSystem']['id'];
     key: FieldOutputTypes['public']['ExternalSystem']['key'];
@@ -493,6 +502,7 @@ export declare const models: {
     ConfigurationSecret: Models.public_ConfigurationSecret;
     Device: Models.public_Device;
     DeviceConfiguration: Models.public_DeviceConfiguration;
+    DeviceVehicleBinding: Models.public_DeviceVehicleBinding;
     ExternalSystem: Models.public_ExternalSystem;
     ImportedMission: Models.public_ImportedMission;
     IntegrationInbox: Models.public_IntegrationInbox;
@@ -722,6 +732,70 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'device_configurations';
+                    readonly columns: readonly ['device_id'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'devices';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly device_vehicle_bindings: {
+              columns: {
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly device_id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly external_vehicle_id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [
+                { readonly columns: readonly ['device_id', 'external_vehicle_id'] },
+                { readonly columns: readonly ['external_vehicle_id'] },
+              ];
+              indexes: readonly [
+                {
+                  readonly name: 'device_vehicle_bindings_device_id_idx_8f329912';
+                  readonly prefix: 'device_vehicle_bindings_device_id_idx';
+                  readonly columns: readonly ['device_id'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'device_vehicle_bindings';
                     readonly columns: readonly ['device_id'];
                   };
                   readonly target: {
@@ -1380,6 +1454,10 @@ type ContractBase = Omit<
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'DeviceConfiguration';
     };
+    readonly device_vehicle_bindings: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'DeviceVehicleBinding';
+    };
     readonly devices: { readonly namespace: 'public' & NamespaceId; readonly model: 'Device' };
     readonly external_systems: {
       readonly namespace: 'public' & NamespaceId;
@@ -1718,6 +1796,63 @@ type ContractBase = Omit<
                 readonly deviceId: { readonly column: 'device_id' };
                 readonly id: { readonly column: 'id' };
                 readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly DeviceVehicleBinding: {
+            readonly fields: {
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly deviceId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly externalVehicleId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: {
+              readonly device: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Device';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['deviceId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'device_vehicle_bindings';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly deviceId: { readonly column: 'device_id' };
+                readonly externalVehicleId: { readonly column: 'external_vehicle_id' };
+                readonly id: { readonly column: 'id' };
+                readonly updatedAt: { readonly column: 'updated_at' };
               };
             };
           };
@@ -2430,6 +2565,31 @@ type ContractBase = Omit<
           readonly ref: {
             readonly entry: 'device_configurations';
             readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv4'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'device_vehicle_bindings';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'device_vehicle_bindings';
+            readonly field: 'updated_at';
             readonly namespace: 'public';
           };
         },

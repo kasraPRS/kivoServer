@@ -1,4 +1,13 @@
 import type { Express } from "express";
-import type { db } from "../../db.js";
-import { Db } from "@prisma/orm-postgres/builder";
-export function vihecleBingingModule(app: Express, database: typeof db) {}
+import { db } from "../../db.js";
+import { PrismaVehicleBindingRepository } from "./infrastructure/PrismaVehicleBindingRepository.js";
+import { CreateVihecleBindingUseCase } from "./application/use-case/CreateVihecleBindingUseCase.js";
+export function vehicleBingingModule(app: Express, database: typeof db) {}
+
+const vehicleBindingRepository = new PrismaVehicleBindingRepository(
+  db.orm.public.DeviceVehicleBinding,
+);
+
+const createVihecleBinding = new CreateVihecleBindingUseCase(
+  vehicleBindingRepository,
+);

@@ -16,6 +16,10 @@
       "model": "DeviceConfiguration",
       "namespace": "public"
     },
+    "device_vehicle_bindings": {
+      "model": "DeviceVehicleBinding",
+      "namespace": "public"
+    },
     "devices": {
       "model": "Device",
       "namespace": "public"
@@ -598,6 +602,90 @@
               },
               "namespaceId": "public",
               "table": "device_configurations"
+            }
+          },
+          "DeviceVehicleBinding": {
+            "fields": {
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "deviceId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "externalVehicleId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {
+              "device": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "deviceId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Device",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "deviceId": {
+                  "column": "device_id"
+                },
+                "externalVehicleId": {
+                  "column": "external_vehicle_id"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "device_vehicle_bindings"
             }
           },
           "ExternalSystem": {
@@ -1753,6 +1841,95 @@
                 }
               ]
             },
+            "device_vehicle_bindings": {
+              "columns": {
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "device_id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "external_vehicle_id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "device_vehicle_bindings_device_id_idx_8f329912"
+                  },
+                  "onDelete": "restrict",
+                  "source": {
+                    "columns": [
+                      "device_id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "device_vehicle_bindings"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "devices"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "device_id"
+                  ],
+                  "name": "device_vehicle_bindings_device_id_idx_8f329912",
+                  "prefix": "device_vehicle_bindings_device_id_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "device_id",
+                    "external_vehicle_id"
+                  ]
+                },
+                {
+                  "columns": [
+                    "external_vehicle_id"
+                  ]
+                }
+              ]
+            },
             "devices": {
               "checks": [
                 {
@@ -2631,10 +2808,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "4e548466ea177628ad161efef4a2cef0a85e22dd68ba136f0953be0330589155"
+    "storageHash": "5b9085dc877ec7e30ab2cf959dac6cd63227cff9c5c100804686a4b7cf80a00a"
   },
   "execution": {
-    "executionHash": "272279ce4dd6239d5bbe373d0d50edb34d6d76e3571ff0756cb47773b7143f29",
+    "executionHash": "944b6c22751592ef9fce7f3d8eda0e3ee6c43e761306da69814034de30f83a47",
     "mutations": {
       "defaults": [
         {
@@ -2688,6 +2865,38 @@
           "ref": {
             "entry": "device_configurations",
             "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "uuidv4",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "device_vehicle_bindings",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "device_vehicle_bindings",
+            "field": "updated_at",
             "namespace": "public"
           }
         },

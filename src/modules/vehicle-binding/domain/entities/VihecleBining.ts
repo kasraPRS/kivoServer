@@ -4,7 +4,6 @@ export interface VihecleBindingProp {
   id: string;
   deviceId: string;
   externalVehicleId: number;
-  device: Device;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -26,9 +25,6 @@ export class VihecleBinding {
   }
   get externalVehicleId(): number {
     return this.props.externalVehicleId;
-  }
-  get device(): Device {
-    return this.props.device;
   }
   get createdAt(): Date {
     return this.props.createdAt;
