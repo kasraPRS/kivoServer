@@ -13,7 +13,7 @@ export function vehicleBindingModule(app: Express, database: typeof db): void {
   router.post("/", async (req, res, next) => {
     try {
       const { deviceId, externalVehicleId } = req.body as { deviceId?: unknown; externalVehicleId?: unknown };
-      if (typeof deviceId !== "string" || !Number.isSafeInteger(externalVehicleId)) {
+      if (typeof deviceId !== "string" || typeof externalVehicleId !== "string") {
         res.status(400).json({ error: "VALIDATION_ERROR" }); return;
       }
       const device = await deviceRepository.findById(deviceId);
