@@ -54,7 +54,7 @@ export class PrismaVehicleBindingRepository implements VihecleBindingRepository 
     return VihecleBinding.reconstitute({
       id: row.id,
       deviceId: row.deviceId,
-      externalVehicleId: row.externalVehicleId,
+      externalVehicleId: String(row.externalVehicleId),
       createdAt: row.createdAt,
       updatedAt: row.updatedAt,
     });

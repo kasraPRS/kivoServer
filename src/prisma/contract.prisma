@@ -217,7 +217,7 @@ model IntegrationInbox {
 model DeviceVehicleBinding {
   id               Uuid @id @onCreate(uuid())
   deviceId         Uuid @map("device_id")
-  externalVehicleId Int @map("external_vehicle_id")
+  externalVehicleId Varchar(150) @map("external_vehicle_id")
 
   device           Device @relation(fields: [deviceId], references: [id], onDelete: Restrict)
 

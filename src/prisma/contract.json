@@ -626,8 +626,11 @@
               "externalVehicleId": {
                 "nullable": false,
                 "type": {
-                  "codecId": "pg/int4@1",
-                  "kind": "scalar"
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 150
+                  }
                 }
               },
               "id": {
@@ -1861,9 +1864,12 @@
                   "nullable": false
                 },
                 "external_vehicle_id": {
-                  "codecId": "pg/int4@1",
-                  "dataType": "pg/int4",
-                  "nullable": false
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 150
+                  }
                 },
                 "id": {
                   "codecId": "pg/uuid@1",
@@ -2808,7 +2814,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "5b9085dc877ec7e30ab2cf959dac6cd63227cff9c5c100804686a4b7cf80a00a"
+    "storageHash": "63d39bedb0d5c73f109de28d88c0529498ad47e6ca3963967d0ba7c9975ea9d6"
   },
   "execution": {
     "executionHash": "944b6c22751592ef9fce7f3d8eda0e3ee6c43e761306da69814034de30f83a47",

@@ -10,8 +10,8 @@ export class CreateVihecleBindingUseCase {
   async execute(
     input: CreateVihecleBindingDto,
   ): Promise<VihecleBinding | null> {
-    if (!Number.isSafeInteger(input.externalVehicleId) || input.externalVehicleId <= 0) {
-      throw new Error("External vehicle ID must be a positive integer.");
+    if (input.externalVehicleId.trim().length === 0 || input.externalVehicleId.length > 150) {
+      throw new Error("External vehicle ID must be a non-empty string of at most 150 characters.");
     }
     const now = new Date();
 
