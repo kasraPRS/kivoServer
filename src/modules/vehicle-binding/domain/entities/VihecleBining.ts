@@ -1,5 +1,3 @@
-import { Device } from "../../../devices/domain/entities/Device.js";
-
 export interface VihecleBindingProp {
   id: string;
   deviceId: string;
@@ -12,7 +10,7 @@ export class VihecleBinding {
   static reconstitute(props: VihecleBindingProp): VihecleBinding {
     return new VihecleBinding(props);
   }
-  constructor(private readonly props: VihecleBindingProp) {}
+  private constructor(private readonly props: VihecleBindingProp) {}
   static create(props: VihecleBindingProp): VihecleBinding {
     return new VihecleBinding(props);
   }

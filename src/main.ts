@@ -3,6 +3,7 @@ import { configureMissions } from "./modules/missions/missions.module.js";
 import express, { type ErrorRequestHandler } from "express";
 import { deviceRouter } from "./modules/devices/devices.module.js";
 import { configurationRouter } from "./modules/configurations/configurations.module.js";
+import { vehicleBindingModule } from "./modules/vehicle-binding/vehicle-binding.module.js";
 import swaggerUi from "swagger-ui-express";
 import { openApiDocument } from "./configuration/swagger.js";
 import type { Express } from "express";
@@ -20,6 +21,7 @@ setupSwagger(app);
 // Register API routes
 app.use("/api/devices", deviceRouter);
 app.use("/api/devices/:deviceId/configurations", configurationRouter);
+vehicleBindingModule(app, db);
 
 // Application shutdown controller
 const shutdown = new AbortController();

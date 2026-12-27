@@ -44,6 +44,8 @@ export class PrismaVehicleBindingRepository implements VihecleBindingRepository 
       (vehicleBinding) => vehicleBinding.id.desc(),
       (vehicleBinding) => vehicleBinding.deviceId.desc(),
     ]);
+    if (params?.skip !== undefined) query = query.offset(params.skip);
+    if (params?.take !== undefined) query = query.limit(params.take);
     const rows = await query.all();
     return rows.map((row) => this.toDomain(row));
   }
