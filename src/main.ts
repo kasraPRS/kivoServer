@@ -13,6 +13,27 @@ const app = express();
 const port = Number(process.env.PORT ?? process.env.APP_PORT ?? 3000);
 const host = process.env.APP_HOST || "0.0.0.0";
 
+app.use((req, res, next) => {
+  const startTime = Date.now();
+
+  console.log("\n========== INCOMING REQUEST ==========");
+  console.log("Method:", req.method);
+  console.log("URL:", req.originalUrl);
+  console.log("Headers:", req.headers);
+  console.log("======================================");
+
+  res.on("finish", () => {
+    console.log("\n========== API RESPONSE ==============");
+    console.log("Method:", req.method);
+    console.log("URL:", req.originalUrl);
+    console.log("Status:", res.statusCode);
+    console.log("Duration:", `${Date.now() - startTime}ms`);
+    console.log("======================================\n");
+  });
+
+  next();
+});
+
 app.use(express.json());
 
 // Register Swagger

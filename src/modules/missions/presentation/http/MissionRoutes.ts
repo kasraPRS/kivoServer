@@ -29,6 +29,8 @@ export function createMissionRouter(
   });
 
   router.get<{ tenantId: string }>("/", async (req, res) => {
+    console.log(req.params.tenantId);
+
     const { after, limit = "25" } = req.query;
     if (
       (after !== undefined && (typeof after !== "string" || !isUuid(after))) ||
@@ -56,6 +58,7 @@ export function createMissionRouter(
 
   router.get<{ tenantId: string; id: string }>("/:id", async (req, res) => {
     const { tenantId, id } = req.params;
+
     if (!isUuid(id)) {
       res.status(400).json(errors.badRequest);
       return;

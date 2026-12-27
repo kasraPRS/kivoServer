@@ -18,6 +18,66 @@ enum SecretPurpose {
   WIFI_PASSWORD
 }
 
+
+model User {
+  id           Uuid                 @id @onCreate(uuid())
+  username     Varchar(100)         @unique
+  passwordHash Varchar(255)         @map("password_hash")
+  fullName     Varchar(150)         @map("full_name")
+  isActive     Boolean              @default(true) @map("is_active")
+
+  // Relations
+  tenantMemberships TenantMemberships[]
+  sessions          AuthSessions[]
+
+  createdAt    TimestamptzJsDate(3) @default(now()) @map("created_at")
+  updatedAt    temporal.UpdatedAt   @map("updated_at")
+
+  @@map("auth")
+}
+
+model TenantMemberships {
+  id       Uuid    @id @onCreate(uuid())
+  userId   Uuid    @map("user_id")
+  tenantId Uuid    @map("tenant_id")
+  role     Varchar(50)
+  isActive Boolean @default(true) @map("is_active")
+
+  // Relations
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  // A user can have only one membership per tenant
+  @@unique([userId, tenantId])
+
+  // Useful indexes
+  @@index([tenantId, isActive])
+  @@index([userId, isActive])
+
+  @@map("tenant_memberships")
+}
+
+
+model AuthSessions {
+  id        Uuid @id @onCreate(uuid())
+  userId    Uuid @map("user_id")
+
+  tokenHash Varchar(255) @unique @map("token_hash")
+
+  expiresAt TimestamptzJsDate(3) @map("expires_at")
+  revokedAt TimestamptzJsDate(3)? @map("revoked_at")
+
+  createdAt TimestamptzJsDate(3) @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+
+  @@map("auth_sessions")
+}
+
 model Device {
   id             Uuid                  @id @onCreate(uuid())
   deviceId       Varchar(100)          @unique @map("device_id")
@@ -140,8 +200,18 @@ model Tenant {
   organizationId Uuid @map("organization_id")
   key            Varchar(100)
   name           Varchar(150)
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
-  integrations   TenantIntegration[]
+
+  organization Organization @relation(
+    fields: [organizationId],
+    references: [id],
+    onDelete: Restrict
+  )
+
+  integrations TenantIntegration[]
+
+  // New relation
+  memberships TenantMemberships[]
+
   @@unique([organizationId, key])
   @@map("tenants")
 }
